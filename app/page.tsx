@@ -96,6 +96,23 @@ export default function Home() {
   const [cancelTarget, setCancelTarget] = useState<Booking | null>(null);
   const [resetOpen, setResetOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  // Animation C (Word Morph): rotating hero word.
+  const morphWords = ["Python", "Guitar", "Design", "Spanish", "React"];
+  const [morphIndex, setMorphIndex] = useState(0);
+  const [morphOut, setMorphOut] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let swap: ReturnType<typeof setTimeout> | undefined;
+    const cycle = setInterval(() => {
+      setMorphOut(true);
+      swap = setTimeout(() => {
+        setMorphIndex((i) => (i + 1) % morphWords.length);
+        setMorphOut(false);
+      }, 380);
+    }, 1700);
+    return () => { clearInterval(cycle); if (swap) clearTimeout(swap); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [now, setNow] = useState(() => new Date());
   const toastSeq = useRef(0);
 
@@ -228,7 +245,7 @@ export default function Home() {
               </p>
               <p className="mt-4 text-sm text-slate-300">Loading…</p>
             </div>
-            <div className="w-full max-w-xs self-start rounded-2xl border border-slate-900/70 bg-white/90 p-5 shadow-lg backdrop-blur-xl dark:border-white/30 dark:bg-slate-900/70">
+            <div className="info-card-tilt w-full max-w-xs self-start rounded-2xl border border-slate-900/70 bg-white/90 p-5 shadow-lg backdrop-blur-xl dark:border-white/30 dark:bg-slate-900/70">
               <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-600 dark:text-blue-400">Roll Number</p>
               <p className="mt-1.5 text-3xl font-black tracking-tight text-slate-900 dark:text-white">{ROLL_NUMBER}</p>
               <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{STUDENT_NAME} · PW Institute of Innovation, Lucknow</p>
@@ -522,7 +539,13 @@ export default function Home() {
                   <h1 className="mt-4 text-3xl font-black uppercase leading-[1.05] tracking-tight sm:text-5xl">
                     Teach what you know.
                     <br />
-                    <span className="text-brand-500">Learn what you need.</span>
+                    <span className="text-brand-500">Learn</span>{" "}
+                    <span className="morph-pill" aria-label={morphWords[morphIndex]}>
+                      <span aria-hidden className={morphOut ? "morph-word morph-out" : "morph-word morph-in"}>
+                        {morphWords[morphIndex]}
+                      </span>
+                    </span>
+                    <span aria-hidden className="hero-underline" />
                   </h1>
                   <p className="mt-3 max-w-xl text-base text-slate-300">
                     Start with {STARTING_CREDITS} credits. Book to learn, teach
@@ -553,7 +576,7 @@ export default function Home() {
                 </div>
 
                 {/* Submission identity — required on the landing page */}
-                <div className="w-full max-w-xs self-start rounded-2xl border border-slate-900/70 bg-white/90 p-5 shadow-lg backdrop-blur-xl dark:border-white/30 dark:bg-slate-900/70">
+                <div className="info-card-tilt w-full max-w-xs self-start rounded-2xl border border-slate-900/70 bg-white/90 p-5 shadow-lg backdrop-blur-xl dark:border-white/30 dark:bg-slate-900/70">
                   <p className="text-xs font-bold uppercase tracking-[0.25em] text-blue-600 dark:text-blue-400">Roll Number</p>
                   <p className="mt-1.5 text-3xl font-black tracking-tight text-slate-900 dark:text-white">{ROLL_NUMBER}</p>
                   <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">{STUDENT_NAME} · PW Institute of Innovation, Lucknow</p>
@@ -574,18 +597,25 @@ export default function Home() {
                 <CardContent>
                   <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                     {standings.map((row, i) => (
-                      <li key={row.memberId} className="flex items-center gap-3 text-sm">
-                        <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-black", i === 0 ? "bg-brand-500 text-slate-900" : "bg-white text-slate-900")}>
-                          {state.members.find((m) => m.id === row.memberId)?.initials}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block font-medium leading-tight">{memberName(row.memberId)}</span>
-                          <span className="block text-xs text-slate-400">
-                            {row.completed} completed
+                      <li
+                        key={row.memberId}
+                        className="min-w-0 rounded-2xl border border-white/10 bg-white/[0.06] p-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-black", i === 0 ? "bg-brand-500 text-slate-900" : "bg-white text-slate-900")}>
+                            {state.members.find((m) => m.id === row.memberId)?.initials}
                           </span>
-                        </span>
-                        <span className="shrink-0 text-right font-black text-brand-500">{row.earned}<span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">credits earned</span></span>
-                        {row.memberId === member.id && <Badge>You</Badge>}
+                          <span className="flex min-w-0 items-center gap-1.5">
+                            <span className="truncate text-[13px] font-semibold leading-tight" title={memberName(row.memberId)}>
+                              {memberName(row.memberId)}
+                            </span>
+                            {row.memberId === member.id && <Badge className="shrink-0 px-1.5 text-[10px]">You</Badge>}
+                          </span>
+                        </div>
+                        <p className="mt-2.5 whitespace-nowrap text-xs text-slate-400">
+                          {row.completed} completed ·{" "}
+                          <span className="font-bold text-brand-500">{row.earned} credits earned</span>
+                        </p>
                       </li>
                     ))}
                   </ol>
@@ -612,7 +642,7 @@ export default function Home() {
                       }
                       className="rounded-full border border-white/70 bg-white/60 px-4 py-2 text-sm font-semibold text-slate-900 shadow backdrop-blur-xl transition-colors hover:bg-brand-500/90"
                     >
-                      {offer.title} · {offer.creditCost} credits · ★ {averageRating(offer).toFixed(1)}
+                      {offer.title} · {offer.creditCost} credit{offer.creditCost === 1 ? "" : "s"} · ★ {averageRating(offer).toFixed(1)}
                     </button>
                   ))}
                 </div>
@@ -720,8 +750,8 @@ export default function Home() {
                         <CardContent className="flex flex-1 flex-col">
                           <dl className="grid grid-cols-4 gap-2 border-y border-slate-200 py-3">
                             <div className="flex flex-col-reverse">
-                              <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Cost</dt>
-                              <dd className="text-xl font-black">{offer.creditCost} cr</dd>
+                              <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Credits</dt>
+                              <dd className="text-xl font-black">{offer.creditCost}</dd>
                             </div>
                             <div className="flex flex-col-reverse">
                               <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Length</dt>
@@ -862,30 +892,30 @@ export default function Home() {
               </Card>
             ) : (
               <div className="glass-panel mt-3 overflow-x-auto rounded-2xl">
-                <table className="w-full min-w-[640px] text-left text-sm">
+                <table className="w-full table-fixed text-left text-[13px] sm:min-w-[640px] sm:table-auto sm:text-sm">
                   <caption className="sr-only">Credit ledger for {member.name}</caption>
                   <thead>
                     <tr className="border-b border-white/60 bg-white/40 text-xs uppercase tracking-wide text-slate-500">
-                      <th scope="col" className="px-4 py-3 font-semibold">Date &amp; time</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Type</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Details</th>
-                      <th scope="col" className="px-4 py-3 font-semibold">Booking</th>
-                      <th scope="col" className="px-4 py-3 text-right font-semibold">Amount</th>
+                      <th scope="col" className="w-[62px] px-2.5 py-3 text-[10px] font-semibold tracking-normal sm:w-auto sm:px-4 sm:text-xs sm:tracking-wide">Date &amp; time</th>
+                      <th scope="col" className="w-[78px] px-2.5 py-3 text-[10px] font-semibold tracking-normal sm:w-auto sm:px-4 sm:text-xs sm:tracking-wide">Type</th>
+                      <th scope="col" className="px-2.5 py-3 text-[10px] font-semibold tracking-normal sm:px-4 sm:text-xs sm:tracking-wide">Details</th>
+                      <th scope="col" className="w-[56px] px-2.5 py-3 text-[10px] font-semibold tracking-normal sm:w-auto sm:px-4 sm:text-xs sm:tracking-wide"><span className="sm:hidden">ID</span><span className="hidden sm:inline">Booking</span></th>
+                      <th scope="col" className="w-[54px] px-2.5 py-3 text-right text-[10px] font-semibold tracking-normal sm:w-auto sm:px-4 sm:text-xs sm:tracking-wide">Amount</th>
                     </tr>
                   </thead>
                   <tbody>
                     {myLedger.map((entry) => (
                       <tr key={entry.id} className="border-b border-slate-100 last:border-0">
-                        <td className="whitespace-nowrap px-4 py-3 text-slate-600">{formatDate(entry.createdAt)}</td>
-                        <td className="px-4 py-3">
-                          <Badge variant={entry.type === "booking" ? "warning" : "success"}>
+                        <td className="px-2.5 py-3 text-xs text-slate-600 sm:whitespace-nowrap sm:px-4 sm:text-sm">{formatDate(entry.createdAt)}</td>
+                        <td className="px-2.5 py-3 sm:px-4">
+                          <Badge className="px-1.5 text-[10px] sm:px-2.5 sm:text-[11px]" variant={entry.type === "booking" ? "warning" : "success"}>
                             {entry.type === "booking" ? "Booking" : entry.type === "refund" ? "Refund" : "Earning"}
                           </Badge>
                         </td>
-                        <td className="px-4 py-3">{entry.note}</td>
-                        <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{entry.bookingId}</td>
-                        <td className={cn("whitespace-nowrap px-4 py-3 text-right font-bold", entry.amount < 0 ? "text-red-700" : "text-emerald-700")}>
-                          {entry.amount > 0 ? `+${entry.amount}` : entry.amount} cr
+                        <td className="break-words px-2.5 py-3 sm:px-4">{entry.note}</td>
+                        <td className="whitespace-nowrap px-2.5 py-3 font-mono text-[11px] text-slate-600 sm:px-4 sm:text-xs">{entry.bookingId}</td>
+                        <td className={cn("px-2.5 py-3 text-right font-bold sm:whitespace-nowrap sm:px-4", entry.amount < 0 ? "text-red-700" : "text-emerald-700")}>
+                          {entry.amount > 0 ? `+${entry.amount}` : entry.amount} credits
                         </td>
                       </tr>
                     ))}
@@ -983,7 +1013,7 @@ export default function Home() {
                           </div>
                           <div>
                             <dt className="text-[11px] font-medium uppercase tracking-wide text-slate-500">Credits</dt>
-                            <dd className="font-semibold">{booking.creditCost} cr</dd>
+                            <dd className="font-semibold">{booking.creditCost} credits</dd>
                           </div>
                         </dl>
 
@@ -1198,7 +1228,7 @@ export default function Home() {
                           <li key={offer.id} className="flex flex-wrap items-center justify-between gap-2">
                             <span>{offer.title}</span>
                             <span className="text-xs text-slate-500">
-                              {offer.creditCost} cr · ★ {offer.ratingCount ? averageRating(offer).toFixed(1) : "new"} · {openSlots(state, offer, now).length} open
+                              {offer.creditCost} credits · ★ {offer.ratingCount ? averageRating(offer).toFixed(1) : "new"} · {openSlots(state, offer, now).length} open
                               {isFullyBooked(state, offer, now) ? " · Fully Booked" : ""}
                             </span>
                           </li>
@@ -1231,7 +1261,7 @@ export default function Home() {
                         const offer = offerById(booking.offerId);
                         const started = now.getTime() >= new Date(booking.startsAt).getTime();
                         return (
-                          <li key={booking.id} className="flex flex-wrap items-center gap-3 py-3">
+                          <li key={booking.id} className="flex flex-col items-start gap-2 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                             <div className="min-w-0 flex-1">
                               <p className="flex flex-wrap items-center gap-1.5 font-medium">
                                 {offer?.title ?? "Session"}
@@ -1241,7 +1271,7 @@ export default function Home() {
                                 <span className="font-mono text-xs font-normal text-slate-500">{booking.id}</span>
                               </p>
                               <p className="mt-0.5 text-sm text-slate-600">
-                                Learner {memberName(booking.learnerId)} · {formatDateTime(booking.startsAt)} ({relativeLabel(booking.startsAt, now)}) · {booking.durationMin} min · {booking.creditCost} credits
+                                {memberName(booking.learnerId)} · {formatDateTime(booking.startsAt)} ({relativeLabel(booking.startsAt, now)}) · {booking.durationMin} min · {booking.creditCost} credits
                                 {booking.rating !== null && ` · rated ${booking.rating}/5`}
                               </p>
                               {booking.status === "Booked" && (
