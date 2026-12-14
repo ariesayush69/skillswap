@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="20 6 320 270" role="img" aria-label="SkillSwap">
+  <title>SkillSwap</title>
+  <!-- Top ribbon: arrow pointing right -->
+  <path fill="#0a0a0a" d="M28 34 L238 14 L332 72 L238 130 L28 112 L62 73 Z"/>
+  <!-- Bottom ribbon: arrow pointing left -->
+  <path fill="#0a0a0a" d="M332 168 L122 148 L28 208 L122 268 L332 250 L298 209 Z"/>
+  <g fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" text-anchor="middle">
+    <text x="152" y="95" font-size="60" letter-spacing="1">SKILL</text>
+    <text x="208" y="232" font-size="64" letter-spacing="2">SWAP</text>
+  </g>
+</svg>
